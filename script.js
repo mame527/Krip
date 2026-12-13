@@ -1,14 +1,27 @@
-const MAX_SCROLL_STEP = 100;
+let targetScrollY = window.scrollY;
+let currentScrollY = window.scrollY;
+const EASE = 0.08; 
+
+const MAX_DELTA = 120;
 
 window.addEventListener('wheel', (e) => {
-
   e.preventDefault();
+  
+  const clampedDelta = Math.max(-MAX_DELTA, Math.min(MAX_DELTA, e.deltaY));
+  targetScrollY += clampedDelta;
 
 
-  const clampedDelta = Math.max(-MAX_SCROLL_STEP, Math.min(MAX_SCROLL_STEP, e.deltaY));
+  const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+  targetScrollY = Math.max(0, Math.min(maxScroll, targetScrollY));
+}, { passive: false });
 
-  window.scrollBy({
-    top: clampedDelta,
-    behavior: 'auto'
-  });
-}, { passive: false }); 
+function updateScroll() {
+
+  currentScrollY += (targetScrollY - currentScrollY) * EASE;
+  window.scrollTo(0, currentScrollY);
+
+  requestAnimationFrame(updateScroll);
+}
+
+updateScroll();
+
