@@ -1,24 +1,14 @@
-function toggleDrawer() {
-  const hamburger = document.getElementById('drawer-toggle');
-  const drawer = document.getElementById('drawer-panel');
-  const overlay = document.getElementById('drawer-overlay');
+const MAX_SCROLL_STEP = 100;
 
-  if (!drawer || !overlay) return;
+window.addEventListener('wheel', (e) => {
 
-  const isOpen = drawer.classList.toggle('is-open');
-  overlay.classList.toggle('is-open', isOpen);
+  e.preventDefault();
 
-  if (hamburger) {
-    hamburger.classList.toggle('is-open', isOpen);
-    hamburger.setAttribute('aria-expanded', String(isOpen));
-  }
-}
 
-document.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape') {
-    const drawer = document.getElementById('drawer-panel');
-    if (drawer && drawer.classList.contains('is-open')) {
-      toggleDrawer();
-    }
-  }
-});
+  const clampedDelta = Math.max(-MAX_SCROLL_STEP, Math.min(MAX_SCROLL_STEP, e.deltaY));
+
+  window.scrollBy({
+    top: clampedDelta,
+    behavior: 'auto'
+  });
+}, { passive: false }); 
